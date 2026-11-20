@@ -67,7 +67,7 @@ function rowHead(it, rt, fol) {
   const ph = PHASE[live ? 'onair' : rt.phase] || ['', ''];
   let by = rt.phase === 'aired' && rt.by !== 'auto' ? ' · ' + rt.by : '';
   if (rt.superseded) by += ' · not shown on screen (newer fact)';
-  let h = it.rejected ? '<span class="tag c-rejected">REJ</span>' : `<span class="tag ${TIER_CLS[it.tier]}">${it.tier}</span>`;
+  let h = it.rejected ? '<span class="tag tier c-rejected">REJ</span>' : `<span class="tag tier ${TIER_CLS[it.tier]}">${it.tier}</span>`;
   h += `<span class="st ${ph[1]}">${ph[0]}${by}</span>`;
   if (it.status === 'corrected') h += '<span class="tag c-corrected">corrected</span>';
   if (it.hedge !== 'none') h += `<span class="tag c-muted">${esc(it.hedge)}</span>`;

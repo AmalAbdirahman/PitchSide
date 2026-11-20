@@ -18,12 +18,12 @@ export function drawPitch() {
     .concat([1, 2].map(k => `<line x1="0" y1="${p.width * k / 3}" x2="${p.length}" y2="${p.width * k / 3}" ${d}/>`)).join('');
   $('#pitch').innerHTML = `<rect x="-2" y="-2" width="${p.length + 4}" height="${p.width + 4}" fill="${COL.pitch}"/>
     <g id="zones"></g><g id="lanegrid" opacity="0">${grid}</g>${pitchLines(0.22)}
-    <text x="${p.length - 1}" y="${p.width + 1.6}" text-anchor="end" font-size="1.6" font-weight="800" fill="${COL.homeText}">${esc(D.meta.home)} ATTACK ▶</text>
-    <text x="1" y="${p.width + 1.6}" font-size="1.6" font-weight="800" fill="${COL.awayText}">◀ ${esc(D.meta.away)} ATTACK</text>
+    <text x="${p.length - 1}" y="${p.width + 1.6}" text-anchor="end" font-size="1.6" font-weight="600" fill="${COL.homeText}">${esc(D.meta.home)} attack →</text>
+    <text x="1" y="${p.width + 1.6}" font-size="1.6" font-weight="600" fill="${COL.awayText}">← ${esc(D.meta.away)} attack</text>
     <g id="trail"></g><circle id="ring" r="2.6" fill="none" stroke="${COL.accent}" stroke-width=".35" stroke-dasharray="1 .8" opacity="0"/>
     <circle id="ball" r=".75" fill="${COL.text}" opacity="0"/>
     <g id="tag" opacity="0"><rect id="tag-bg" height="3.4" fill="${COL.airBg}"/><rect width=".5" height="3.4" fill="${COL.airAccent}"/>
-      <text id="tag-tx" x="1.3" y="2.35" font-size="1.8" font-weight="800" fill="${COL.airText}"></text></g>`;
+      <text id="tag-tx" x="1.3" y="2.35" font-size="1.8" font-weight="600" fill="${COL.airText}"></text></g>`;
 }
 
 function eventTag(e) {
@@ -76,7 +76,7 @@ function zoneFor(team, lanes) {
   const text = `${team} ${lanes.overload.toUpperCase()} OVERLOAD · ${pct}% · ${mins} MIN`;
   const ty = y0 + band / 2 + 0.6, tx = home ? p.length / 2 + 1.5 : p.length / 2 - 1.5;  // clear of the corner graphics
   return `<rect x="${x0}" y="${y0}" width="${p.length / 2}" height="${band}" fill="${teamCol(team)}" opacity=".13"/>` +
-    `<text x="${tx}" y="${ty}" text-anchor="${home ? 'start' : 'end'}" font-size="1.7" font-weight="800" fill="${teamInk(team)}">${esc(text)}</text>`;
+    `<text x="${tx}" y="${ty}" text-anchor="${home ? 'start' : 'end'}" font-size="1.7" font-weight="600" fill="${teamInk(team)}">${esc(text)}</text>`;
 }
 
 export function renderZones() {

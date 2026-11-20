@@ -38,14 +38,14 @@ function renderXgRace() {
     for (let k = 1; k <= i; k++) d += ` H${X(ts[k]).toFixed(1)} V${Y(col[k] || 0).toFixed(1)}`;
     d += ` H${X(Math.min(S.t, D.end)).toFixed(1)}`;
     g += `<path d="${d}" fill="none" stroke="${teamCol(team)}" stroke-width="2.5" stroke-linejoin="round"/>`;
-    g += `<text x="${X(Math.min(S.t, D.end)) + 6}" y="${Y(col[i] || 0) + 4}" fill="${teamInk(team)}" font-size="12" font-weight="800" font-family="ui-monospace,monospace">${team} ${fix(col[i] || 0, 2)}</text>`;
+    g += `<text x="${X(Math.min(S.t, D.end)) + 6}" y="${Y(col[i] || 0) + 4}" fill="${teamInk(team)}" font-size="12" font-weight="600" font-family="ui-monospace,monospace">${team} ${fix(col[i] || 0, 2)}</text>`;
   }
   for (const e of D.events) {
     if (e.type !== 'goal' || e.t > S.t) continue;
     const y = Y(D.series.teams[e.team].xg_sum[Math.min(i, idxAt(e.t) + 1)] || 0);  // first sample after the goal
     g += `<line x1="${X(e.t)}" x2="${X(e.t)}" y1="44" y2="${y}" stroke="${COL.muted}" stroke-dasharray="2 3"/>`;
     g += `<circle cx="${X(e.t)}" cy="${y}" r="6" fill="${teamCol(e.team)}" stroke="${COL.bg}" stroke-width="2"/>`;
-    g += `<text x="${X(e.t)}" y="38" text-anchor="middle" fill="${teamInk(e.team)}" font-size="11" font-weight="800">GOAL ${esc(e.player.toUpperCase())} ${minute(e.t)}</text>`;
+    g += `<text x="${X(e.t)}" y="38" text-anchor="middle" fill="${teamInk(e.team)}" font-size="11" font-weight="600">GOAL ${esc(e.player.toUpperCase())} ${minute(e.t)}</text>`;
   }
   $('#xgrace').innerHTML = g;
 }
@@ -60,8 +60,8 @@ function renderShots() {
     g += `<circle cx="${x}" cy="${y}" r="${r.toFixed(2)}" fill="${col}" fill-opacity="${e.outcome === 'goal' ? 1 : 0.2}" stroke="${hi ? COL.accent : col}" stroke-width="${hi ? 0.7 : 0.3}">` +
       `<title>${esc(e.player)} ${minute(e.t)} · xG ${e.xg.toFixed(2)} · ${e.shot_speed} km/h · ${esc(e.outcome.replace('_', ' '))}</title></circle>`;
   }
-  g += `<text x="${p.length - 1}" y="${p.width - 1.5}" text-anchor="end" font-size="2.2" fill="${COL.homeText}" font-weight="800">${esc(D.meta.home)} ATTACK ▶</text>`;
-  g += `<text x="1" y="${p.width - 1.5}" font-size="2.2" fill="${COL.awayText}" font-weight="800">◀ ${esc(D.meta.away)} ATTACK</text>`;
+  g += `<text x="${p.length - 1}" y="${p.width - 1.5}" text-anchor="end" font-size="2.2" fill="${COL.homeText}" font-weight="600">${esc(D.meta.home)} attack →</text>`;
+  g += `<text x="1" y="${p.width - 1.5}" font-size="2.2" fill="${COL.awayText}" font-weight="600">← ${esc(D.meta.away)} attack</text>`;
   $('#shotmap').innerHTML = g;
   $('#shot-note').textContent = UI.follow ? `${nameOf(UI.follow)}'s shots are outlined in the accent colour. Hover a shot for details.`
     : 'Pick a player in Follow to outline their shots. Hover a shot for details.';
@@ -142,9 +142,9 @@ function threatPitch(team) {
     g += `<g><title>${esc(nameOf(e.player_id))} ${minute(e.t)} · ${esc(e.type)} · xT +${gain.toFixed(3)}</title>` +
       `<line x1="${e.x}" y1="${e.y}" x2="${e.end_x}" y2="${e.end_y}" stroke="${ink}" stroke-width=".6"/>` +
       `<circle cx="${e.end_x}" cy="${e.end_y}" r="1.6" fill="${COL.bg}" stroke="${ink}" stroke-width=".4"/>` +
-      `<text x="${e.end_x}" y="${e.end_y + 0.7}" text-anchor="middle" font-size="2" font-weight="800" fill="${COL.text}">${k + 1}</text></g>`;
+      `<text x="${e.end_x}" y="${e.end_y + 0.7}" text-anchor="middle" font-size="2" font-weight="600" fill="${COL.text}">${k + 1}</text></g>`;
   });
-  g += `<text x="${p.length - 1}" y="${p.width - 1.5}" text-anchor="end" font-size="2.4" font-weight="800" fill="${teamInk(team)}">${esc(team)} ATTACK ▶</text>`;
+  g += `<text x="${p.length - 1}" y="${p.width - 1.5}" text-anchor="end" font-size="2.4" font-weight="600" fill="${teamInk(team)}">${esc(team)} attack →</text>`;
   const list = moves.length ? moves.map(([id, gain], k) => {
     const e = D.byId.get(id);
     return `<li>${k + 1}. ${esc(nameOf(e.player_id))} · ${minute(e.t)} · ${esc(e.type)} · <b class="num">+${gain.toFixed(3)}</b></li>`;
@@ -190,9 +190,9 @@ function networkPitch(team, snap) {
     const ink = UI.follow && id === UI.follow ? COL.accent : COL.pitch;
     g += `<g><title>${esc(nameOf(id))}: ${deg} passes made or received · betweenness ${btw.toFixed(2)}</title>` +
       `<circle cx="${x}" cy="${y}" r="${r.toFixed(2)}" fill="${COL[GROUPS[grp % GROUPS.length]]}" stroke="${ring ? COL.text : ink}" stroke-width="${ring ? 0.8 : 0.4}"/>` +
-      `<text x="${x}" y="${(y + 0.8).toFixed(2)}" text-anchor="middle" font-size="2.2" font-weight="800" fill="${COL.grpInk}">${esc(id.split('_').pop())}</text></g>`;
+      `<text x="${x}" y="${(y + 0.8).toFixed(2)}" text-anchor="middle" font-size="2.2" font-weight="600" fill="${COL.grpInk}">${esc(id.split('_').pop())}</text></g>`;
   });
-  g += `<text x="${p.length - 1}" y="${p.width - 1.5}" text-anchor="end" font-size="2.4" font-weight="800" fill="${teamInk(team)}">${esc(team)} ATTACK ▶</text>`;
+  g += `<text x="${p.length - 1}" y="${p.width - 1.5}" text-anchor="end" font-size="2.4" font-weight="600" fill="${teamInk(team)}">${esc(team)} attack →</text>`;
   const ranked = [...snap.nodes].sort((a, b) => b[4] - a[4]).slice(0, 3)
     .map(n => `${esc(nameOf(n[0]))} <b class="num">${n[4].toFixed(2)}</b>`).join(' · ');
   const lead = unique ? `Most central: <b>${esc(nameOf(top[0]))}</b>.` : 'No single most central player (tie).';

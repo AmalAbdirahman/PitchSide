@@ -47,14 +47,14 @@
     <h1 class="num"><span class="tm"><span id="home-name">HOME</span><b class="ab" id="home-ab"></b></span> <span id="score" aria-live="polite">0–0</span> <span class="tm"><span id="away-name">AWAY</span><b class="ab" id="away-ab"></b></span> <span class="ck">· <span id="clock">00:00</span></span></h1>
   </div>
   <div class="pills" role="toolbar" aria-label="Replay controls">
-    <button type="button" class="pill go" id="play" aria-label="Play">▶</button>
-    <button type="button" class="pill" id="restart" aria-label="Restart">↺</button>
+    <button type="button" class="pill go" id="play" aria-label="Play"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.5v11l9-5.5z"/></svg></button>
+    <button type="button" class="pill" id="restart" aria-label="Restart"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 1 0 1.6-3.9"/><path d="M4.5 3.5V7H8"/></svg></button>
     <button type="button" class="pill" id="speed" data-speed="1"><i class="dot" aria-hidden="true"></i>Replay <b>1×</b></button>
     <button type="button" class="pill" id="depth">Viewer <b>Casual</b></button>
     <button type="button" class="pill" id="lang">Lang <b>EN</b></button>
     <button type="button" class="pill" id="auto" aria-pressed="false">Autopilot <b>Off</b></button>
     <button type="button" class="pill" id="theme" title="Theme: follow the system, or force light or dark">Theme <b id="theme-v">System</b></button>
-    <a class="pill acc" id="dl" href="data/cues.json" download="cues.json">cues.json ↓</a>
+    <a class="pill" id="dl" href="data/cues.json" download="cues.json"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v9M6 9l4 4 4-4M4 16.5h12"/></svg>cues.json</a>
   </div>
 </header>
 
@@ -104,7 +104,7 @@
     <div class="out">
       <section aria-labelledby="cap-h"><h3><span class="lbl" id="cap-h">Caption · EN</span><span class="tag c-muted" id="cap-b">waiting</span></h3><p id="cap-t">Press play. Aired facts appear here.</p></section>
       <section aria-labelledby="aud-h"><h3><span class="lbl" id="aud-h">Audio script · EN</span><button type="button" class="btn xs" id="speak" hidden>Speak</button></h3><p id="aud-t">Numbers are spelled out for speech.</p><p class="note" id="aud-n"></p></section>
-      <section aria-labelledby="cue-h" id="cues" tabindex="-1"><h3><span class="lbl" id="cue-h">Cue feed · JSON</span><span class="sp"><a class="btn xs" id="prog" href="overlay.html" target="_blank" rel="noopener" title="Open the transparent 1920x1080 program output (score bug and graphics) in a new tab; it follows this control room">Program output ↗</a></span></h3><pre id="cue-j">// no cues yet</pre></section>
+      <section aria-labelledby="cue-h" id="cues" tabindex="-1"><h3><span class="lbl" id="cue-h">Cue feed · JSON</span><span class="sp"><a class="btn xs" id="prog" href="overlay.html" target="_blank" rel="noopener" title="Open the transparent 1920x1080 program output (score bug and graphics) in a new tab; it follows this control room">Program output<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5L9 11"/></svg></a></span></h3><pre id="cue-j">// no cues yet</pre></section>
     </div>
   </div>
 
@@ -140,7 +140,7 @@
     <div class="panel"><div class="ph"><h2>Result probability</h2><span class="sp lbl">Model estimate</span></div>
       <div class="pad"><div id="st-rp-an"></div><p class="note">Home win, draw and away win from the Poisson model (poisson_v1) on the score, the time left and each side&rsquo;s xG so far, blended with the league scoring rate early on. Rounded to whole per cent. A model estimate, not a prediction about real football.</p></div></div>
    </div></div>
-  <div class="panel wide"><div class="ph"><h2>Attack lanes</h2><span class="sp lbl long" id="lanes-t">Trailing window · Beta-Binomial hedge, Wilson for comparison</span></div>
+  <div class="panel wide"><div class="ph"><h2>Attack lanes</h2><span class="sp lbl" id="lanes-t">Trailing window · Beta-Binomial hedge, Wilson for comparison</span></div>
     <div class="pad lanes2"><div id="lanes-h"></div><div id="lanes-a"></div></div></div>
   <div class="panel wide"><div class="ph"><h2>Threat map</h2><span class="sp lbl">Expected threat (xT) · model · top 5 gains so far</span></div>
     <div class="pad"><div class="lanes2"><div id="xt-h"></div><div id="xt-a"></div></div>
@@ -163,10 +163,10 @@
       <thead><tr><th>Time</th><th>Fact</th><th>Claim</th><th>Agent trace</th><th title="recompute">RC</th><th title="evidence_exists">EV</th><th title="entities">EN</th><th title="numbers_match">NM</th><th title="intent_stripped">IN</th><th title="sample_size">SS</th><th title="meaning_matches: the Reader read the sentence back as the claim">MM</th><th>Result</th><th>Outcome</th></tr></thead><tbody></tbody></table></div>
     <div class="ph"><h2>Routing rules</h2></div>
     <div class="tblwrap"><table class="tiers"><caption class="sr-only">Risk tiers</caption><tbody>
-      <tr><td><span class="tag c-verified">T0</span></td><td>Plain event-log facts: goal, substitution, card</td><td>Airs at once</td></tr>
-      <tr><td><span class="tag c-verified">T1</span></td><td>Verified, no corrections, impact under 0.10, hedge suggests or clear</td><td id="rule-t1">Airs after a veto window</td></tr>
-      <tr><td><span class="tag c-corrected">T2</span></td><td>Corrected, impact 0.10 or more, names a player negatively, or hedge early</td><td id="rule-t2">Producer approves before expiry or it is dropped</td></tr>
-      <tr><td><span class="tag c-rejected">REJ</span></td><td>Fails recompute, evidence or entity checks</td><td>Never reaches the router</td></tr>
+      <tr><td><span class="tag tier c-verified">T0</span></td><td>Plain event-log facts: goal, substitution, card</td><td>Airs at once</td></tr>
+      <tr><td><span class="tag tier c-verified">T1</span></td><td>Verified, no corrections, impact under 0.10, hedge suggests or clear</td><td id="rule-t1">Airs after a veto window</td></tr>
+      <tr><td><span class="tag tier c-corrected">T2</span></td><td>Corrected, impact 0.10 or more, names a player negatively, or hedge early</td><td id="rule-t2">Producer approves before expiry or it is dropped</td></tr>
+      <tr><td><span class="tag tier c-rejected">REJ</span></td><td>Fails recompute, evidence or entity checks</td><td>Never reaches the router</td></tr>
     </tbody></table></div>
     <div class="ph"><h2>Ask runs</h2><span class="sp lbl">Build time · Analyst agent, checked by code</span></div>
     <div class="tblwrap"><table id="askt"><caption class="sr-only">Each suggested question's build-time attempts and the checks on them</caption>

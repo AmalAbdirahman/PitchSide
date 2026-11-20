@@ -133,9 +133,11 @@ function renderAll() {
 }
 
 /* ---------- controls ---------- */
+const ICON_PLAY = '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.5v11l9-5.5z"/></svg>';
+const ICON_PAUSE = '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5h3v11H6zM11 4.5h3v11h-3z"/></svg>';
 function setPlayButton() {
   const b = $('#play');
-  b.textContent = S.playing ? '❚❚' : '▶';
+  b.innerHTML = S.playing ? ICON_PAUSE : ICON_PLAY;
   b.setAttribute('aria-label', S.playing ? 'Pause' : 'Play');
   document.body.classList.toggle('playing', S.playing);
 }
