@@ -1,4 +1,5 @@
-/* KPI row: five cards with sparklines over match time, up to the replay clock (never ahead of it).
+/* KPI row: five cards over match time, up to the replay clock (never ahead of it). Four carry a
+   sparkline; Facts verified carries one mark per drafted fact, coloured by the verifier's outcome.
    npxG, field tilt and win probability come from hero.json series; the verified count from the
    bundle's facts; aired from this session's decisions. The page computes no statistic itself. */
 
@@ -66,8 +67,11 @@ function renderVerified(i) {
   passedAt = passedAt || cumulative(D.items.filter(it => !it.rejected).map(it => it.t));
   $('#k-ver').textContent = S.c.verified + S.c.corrected;
   $('#k-ver-n').textContent = '/ ' + S.c.drafts;
-  $('#k-ver-s').textContent = `${S.c.rejected} rejected by verifier`;
-  spark('#sp-ver', [[passedAt, COL.verified]], i, 0, Math.max(1, passedAt[passedAt.length - 1]));
+  $('#k-ver-s').textContent = `${S.c.rejected} rejected`;
+  const marks = D.items.filter(it => S.rt[it.id])
+    .map(it => (it.rejected ? 'rejected' : it.status === 'corrected' ? 'corrected' : 'verified'));
+  const html = marks.map(m => `<i class="${m}"></i>`).join('');
+  if ($('#tk-ver').innerHTML !== html) $('#tk-ver').innerHTML = html;
 }
 
 function renderAired(i) {

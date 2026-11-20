@@ -16,12 +16,14 @@ export function drawPitch() {
   const p = D.meta.pitch, d = `stroke="${COL.pitchLine}" stroke-opacity=".12" stroke-dasharray="1 1" stroke-width=".25"`;
   const grid = [p.own_third_x, p.final_third_x].map(x => `<line x1="${x}" y1="0" x2="${x}" y2="${p.width}" ${d}/>`)
     .concat([1, 2].map(k => `<line x1="0" y1="${p.width * k / 3}" x2="${p.length}" y2="${p.width * k / 3}" ${d}/>`)).join('');
-  $('#pitch').innerHTML = `<rect x="-2" y="-2" width="${p.length + 4}" height="${p.width + 4}" fill="${COL.pitch}"/>
+  const band = p.length / 10;
+  const stripes = [1, 3, 5, 7, 9].map(k => `<rect class="stripe" x="${k * band}" y="0" width="${band}" height="${p.width}"/>`).join('');
+  $('#pitch').innerHTML = `<rect x="-2" y="-2" width="${p.length + 4}" height="${p.width + 4}" fill="${COL.pitch}"/>${stripes}
     <g id="zones"></g><g id="lanegrid" opacity="0">${grid}</g>${pitchLines(0.22)}
     <text x="${p.length - 1}" y="${p.width + 1.6}" text-anchor="end" font-size="1.6" font-weight="600" fill="${COL.homeText}">${esc(D.meta.home)} attack →</text>
     <text x="1" y="${p.width + 1.6}" font-size="1.6" font-weight="600" fill="${COL.awayText}">← ${esc(D.meta.away)} attack</text>
     <g id="trail"></g><circle id="ring" r="2.6" fill="none" stroke="${COL.accent}" stroke-width=".35" stroke-dasharray="1 .8" opacity="0"/>
-    <circle id="ball" r=".75" fill="${COL.text}" opacity="0"/>
+    <circle id="ballsh" class="ballsh" r="1.3" opacity="0"/><circle id="ball" r="1.1" fill="${COL.text}" opacity="0"/>
     <g id="tag" opacity="0"><rect id="tag-bg" height="3.4" fill="${COL.airBg}"/><rect width=".5" height="3.4" fill="${COL.airAccent}"/>
       <text id="tag-tx" x="1.3" y="2.35" font-size="1.8" font-weight="600" fill="${COL.airText}"></text></g>`;
 }
@@ -37,7 +39,7 @@ function eventTag(e) {
 
 function trailMarks(recent) {
   return recent.map((e, i) => {
-    const op = ((i + 1) / recent.length).toFixed(2), col = teamCol(e.team), [x1, y1] = toScreen(e.team, e.x, e.y);
+    const op = (0.25 + 0.75 * (recent.length > 1 ? i / (recent.length - 1) : 1)).toFixed(2), col = teamCol(e.team), [x1, y1] = toScreen(e.team, e.x, e.y);
     let g = `<circle cx="${x1}" cy="${y1}" r=".8" fill="${col}" opacity="${op}"/>`;
     if ('end_x' in e) {
       const [x2, y2] = toScreen(e.team, e.end_x, e.end_y), dash = e.type === 'carry' ? ' stroke-dasharray=".8 .6"' : '';
@@ -56,11 +58,12 @@ export function renderPitch() {
   const recent = D.events.slice(Math.max(0, S.evNext - 6), S.evNext).filter(e => 'x' in e);
   $('#trail').innerHTML = trailMarks(recent);
   $('#lanegrid').setAttribute('opacity', UI.depth === 'analyst' ? 1 : 0);
-  for (const id of ['#ball', '#tag', '#ring']) $(id).setAttribute('opacity', 0);
+  for (const id of ['#ball', '#ballsh', '#tag', '#ring']) $(id).setAttribute('opacity', 0);
   const cur = recent[recent.length - 1], p = D.meta.pitch;
   if (!cur) return;
   const [bx, by] = 'end_x' in cur ? toScreen(cur.team, cur.end_x, cur.end_y) : toScreen(cur.team, cur.x, cur.y);
   setAttrs('#ball', { cx: bx, cy: by, opacity: 1 });
+  setAttrs('#ballsh', { cx: bx + 0.3, cy: by + 0.4, opacity: 1 });
   const label = eventTag(cur), w = label.length * 1.08 + 2.4;
   $('#tag-tx').textContent = label;
   $('#tag-bg').setAttribute('width', w);
@@ -85,26 +88,73 @@ export function renderZones() {
     .map(team => (D.series.lanes[team][i].overload ? zoneFor(team, D.series.lanes[team][i]) : '')).join('');
 }
 
-const ribX = t => 8 + (t / D.end) * 884;
-const ribY = p => 46 - p * 40;
+/* Win-probability ribbon, drawn at its real pixel width (redrawn on resize) so text is never stretched.
+   Rows: event labels at the top, the plot, the minute axis at the bottom. Nothing past the replay clock. */
+let RW = 900, watching = false;
+const RH = 120, TOP = 32, BOT = 102, LEFT = 36, RIGHT = 12;
+const ribX = t => LEFT + (t / D.end) * (RW - LEFT - RIGHT);
+const ribY = p => BOT - p * (BOT - TOP);
+
+function firstT(m) {
+  const k = D.series.t.findIndex(t => Math.floor(t / 60) >= m);
+  return k < 0 ? null : D.series.t[k];
+}
+
+function ribbonAxes() {
+  let g = '';
+  for (const p of [0.25, 0.5, 0.75]) {
+    const y = ribY(p).toFixed(1), dash = p === 0.5 ? ' stroke-dasharray="3 3"' : '';
+    g += `<line x1="${LEFT}" x2="${RW - RIGHT}" y1="${y}" y2="${y}" stroke="${COL.line2}"${dash}/>`;
+    g += `<text x="${LEFT - 6}" y="${+y + 4}" text-anchor="end" class="rl">${p * 100}%</text>`;
+  }
+  for (const m of [0, 15, 30, 45, 60, 75, 90]) {
+    const t = m ? firstT(m) : 0;
+    if (t !== null) g += `<text x="${ribX(t).toFixed(1)}" y="${RH - 4}" text-anchor="middle" class="rl">${m}'</text>`;
+  }
+  return g;
+}
+
+function ribbonEvents() {
+  /* Goals in the scorer's team colour; the status colours stay for verifier outcomes. */
+  const short = { goal: '', substitution: 'sub', card: 'card' };
+  let g = '', labels = '', lastGoal = -1e9, lastOther = -1e9;
+  for (const e of D.events.filter(x => x.type in short)) {
+    const x = ribX(e.t), goal = e.type === 'goal';
+    const stroke = goal ? `stroke="${teamCol(e.team)}" stroke-width="2"` : `stroke="${COL.muted}" stroke-dasharray="2 3"`;
+    g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${goal ? 4 : 30}" y2="${BOT}" ${stroke}/>`;
+    // A label that would run into the previous one in its row is left off; the mark stays.
+    if (goal ? x - lastGoal < 110 : x - lastOther < 72) continue;
+    if (goal) lastGoal = x; else lastOther = x;
+    const label = goal ? `${minute(e.t)} ${esc(e.player)}` : `${minute(e.t)} ${short[e.type]}`;
+    const ink = goal ? ` style="fill:${teamInk(e.team)}"` : '';
+    labels += `<text data-t="${e.t}" x="${(x + 4).toFixed(1)}" y="${goal ? 12 : 26}" class="rl${goal ? ' ev' : ''}"${ink} visibility="hidden">${label}</text>`;
+  }
+  return { marks: g, labels };
+}
+
+function winPath() {
+  const pts = D.series.win_prob.map((r, i) => `${ribX(D.series.t[i]).toFixed(1)} ${ribY(r[0]).toFixed(1)}`);
+  const last = ribX(D.series.t[D.series.t.length - 1]).toFixed(1);
+  return { line: 'M' + pts.join('L'), area: `M${LEFT} ${BOT}L${pts.join('L')}L${last} ${BOT}Z` };
+}
 
 export function drawRibbon() {
-  /* Goals in the scorer's team colour; the status colours stay for verifier outcomes. */
-  const colour = e => ({ goal: teamCol(e.team), substitution: COL.muted, card: COL.text }[e.type]);
-  const ink = e => (e.type === 'goal' ? teamInk(e.team) : colour(e));
-  const short = { goal: 'GOAL', substitution: 'SUB', card: 'CARD' };
-  const wp = D.series.win_prob.map((r, i) => `${i ? 'L' : 'M'}${ribX(D.series.t[i]).toFixed(1)} ${ribY(r[0]).toFixed(1)}`).join('');
-  let g = '<defs><clipPath id="rc"><rect id="rcr" x="0" y="0" width="8" height="52"/></clipPath></defs>';
-  g += `<line x1="8" x2="892" y1="${ribY(0.5)}" y2="${ribY(0.5)}" stroke="${COL.line2}" stroke-dasharray="2 3"/>`;
-  g += `<text x="10" y="${ribY(0.5) - 2}" class="rl">50%</text><g clip-path="url(#rc)">`;
-  D.events.filter(e => short[e.type]).forEach((e, i) => {
-    const x = ribX(e.t).toFixed(1), y = i % 2 ? 51 : 8;
-    g += `<line x1="${x}" x2="${x}" y1="1" y2="51" stroke="${colour(e)}" stroke-width="1.2" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>`;
-    g += `<text x="${+x + 3}" y="${y}" class="rl" style="fill:${ink(e)}">${short[e.type]} ${minute(e.t)}</text>`;
-  });
-  g += `<path d="${wp}" fill="none" stroke="${COL.text}" stroke-width="2" vector-effect="non-scaling-stroke"/></g>`;
-  g += `<line id="head" x1="8" x2="8" y1="0" y2="52" stroke="${COL.accent}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
-  $('#ribbon').innerHTML = g;
+  const svg = $('#ribbon');
+  RW = Math.max(240, Math.round(svg.clientWidth || 900));
+  svg.setAttribute('viewBox', `0 0 ${RW} ${RH}`);
+  const wp = winPath();
+  let g = `<defs><clipPath id="rc"><rect id="rcr" x="0" y="0" width="${LEFT}" height="${RH}"/></clipPath></defs>`;
+  const ev = ribbonEvents();
+  g += ribbonAxes() + `<g clip-path="url(#rc)">${ev.marks}`;
+  g += `<path d="${wp.area}" class="ribbon-area"/><path d="${wp.line}" fill="none" stroke="${COL.text}" stroke-width="2" stroke-linejoin="round"/></g>`;
+  g += `<g id="riblabels">${ev.labels}</g>`;  // on top, with a halo, so a crossing line never cuts a label
+  g += `<line id="head" x1="${LEFT}" x2="${LEFT}" y1="${TOP - 6}" y2="${BOT}" stroke="${COL.accent}" stroke-width="1"/>`;
+  svg.innerHTML = g;
+  if (!watching && 'ResizeObserver' in window) {
+    watching = true;
+    let w = RW;
+    new ResizeObserver(() => { if (Math.round(svg.clientWidth) !== w) { w = Math.round(svg.clientWidth); drawRibbon(); renderClock(); } }).observe(svg);
+  }
 }
 
 function scoreAt(t) {
@@ -122,18 +172,21 @@ export function renderClock() {
   $('#rcr').setAttribute('width', x);
   $('#head').setAttribute('x1', x);
   $('#head').setAttribute('x2', x);
+  for (const el of $('#riblabels').children) el.setAttribute('visibility', +el.dataset.t <= S.t ? 'visible' : 'hidden');
 }
 
 function eventLine(e) {
   let who = e.player;
   if (e.type === 'substitution' && e.player_off) who += ' on for ' + nameOf(e.player_off);
-  return `${clock(e.t)} ${e.type.replace('_', ' ').toUpperCase()} · ${who}${e.outcome ? ' · ' + e.outcome.replace('_', ' ') : ''}`;
+  if (e.outcome) who += ' · ' + e.outcome.replace('_', ' ');
+  const type = e.type.replace('_', ' ');
+  return `<time>${clock(e.t)}</time><span class="ty">${esc(type[0].toUpperCase() + type.slice(1))}</span><span class="who">${esc(who)}</span>`;
 }
 
 export function renderFeed() {
   S.feedDirty = false;
   const recent = D.events.slice(Math.max(0, S.evNext - 4), S.evNext).reverse();  // newest first
-  $('#feed').innerHTML = recent.map(e => `<li class="${teamSide(e.team)}">${esc(eventLine(e))}</li>`).join('');
+  $('#feed').innerHTML = recent.map(e => `<li class="${teamSide(e.team)}">${eventLine(e)}</li>`).join('');
   renderPitch();
 }
 

@@ -6,6 +6,8 @@
 <meta name="color-scheme" content="dark light">
 <title>Pitchside · Match control room</title>
 <script src="js/theme.js"></script>
+<link rel="preload" href="fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plex-sans-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body data-mode="casual">
@@ -67,7 +69,7 @@
   <div class="kpi" id="kpi-wp" title="Win probability from a simple Poisson model: a model estimate, not a prediction about real football.">
     <h3 class="lbl">Win probability</h3><p class="v"><b id="k-wp">–</b></p><p class="s" id="k-wp-s">model estimate</p><svg class="spark" id="sp-wp" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"></svg></div>
   <div class="kpi" id="kpi-ver" title="Drafted facts that passed the verifier (verified or corrected), out of all drafted so far.">
-    <h3 class="lbl">Facts verified</h3><p class="v"><b id="k-ver">0</b> <span id="k-ver-n">/ 0</span></p><p class="s c-rejected" id="k-ver-s">0 rejected by verifier</p><svg class="spark" id="sp-ver" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    <h3 class="lbl">Facts verified</h3><p class="v"><b id="k-ver">0</b> <span id="k-ver-n">/ 0</span></p><p class="s c-rejected" id="k-ver-s">0 rejected by verifier</p><div class="ticks" id="tk-ver" aria-hidden="true" title="One mark per drafted fact so far: verified, corrected or rejected by the verifier"></div></div>
   <div class="kpi" id="kpi-air" title="Facts aired in this replay session; depends on your decisions and the autopilot. Vetoed counts vetoes and producer rejections.">
     <h3 class="lbl">Aired</h3><p class="v"><b id="k-air">0</b></p><p class="s" id="k-air-s">0 waiting · 0 vetoed</p><svg class="spark" id="sp-air" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"></svg></div>
 </section>
@@ -75,7 +77,7 @@
 <!-- ===================== TIMELINE ===================== -->
 <div class="tl panel" role="region" aria-label="Match timeline">
   <div class="legend"><span><i style="background:var(--text)"></i><b id="wp-name">Home</b> win prob (model estimate)</span><span><i style="background:linear-gradient(90deg,var(--home) 50%,var(--away) 50%)"></i>Goal (scorer&rsquo;s team)</span><span><i style="background:var(--muted)"></i>Sub</span><span><i style="background:var(--text)"></i>Card</span><span><i style="background:var(--accent)"></i>Played</span></div>
-  <svg id="ribbon" viewBox="0 0 900 52" preserveAspectRatio="none" role="img" aria-label="Match timeline: home win probability (model estimate), goals, substitutions and cards"></svg>
+  <svg id="ribbon" viewBox="0 0 900 120" role="img" aria-label="Match timeline: home win probability (model estimate), goals, substitutions and cards"></svg>
 </div>
 
 <div id="load-error" class="err" role="alert" hidden></div>

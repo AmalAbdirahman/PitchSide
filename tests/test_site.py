@@ -66,13 +66,22 @@ def test_front_end_reads_routing_rules_from_the_bundle() -> None:
 
 LIVE_JS = DOCS / "js" / "ask_live.js"
 LIVE_URL = f"http://127.0.0.1:{load().ask.live.port}"  # R6: the one allowed address
+FONT_LICENCE = DOCS / "fonts" / "OFL.txt"
+
+
+def test_fonts_are_self_hosted_with_their_licence() -> None:
+    css = (DOCS / "styles.css").read_text(encoding="utf-8")
+    fonts = re.findall(r"url\((fonts/[\w.-]+\.woff2)\)", css)
+    assert fonts and all((DOCS / f).is_file() for f in fonts)
+    assert "SIL Open Font License" in FONT_LICENCE.read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("path", PUBLISHED, ids=lambda p: p.relative_to(DOCS).as_posix())
 def test_no_network_urls(path: Path) -> None:
     """No file under docs/ may reference http(s):// at all, not even an XML namespace. The one
-    exception (R6) is the local Ask server, on 127.0.0.1 at config.yaml's port, in ask_live.js."""
-    allowed = [LIVE_URL] if path == LIVE_JS else []
+    exception (R6) is the local Ask server, on 127.0.0.1 at config.yaml's port, in ask_live.js.
+    The font licence must ship unmodified beside the fonts and quotes its own address; nothing loads it."""
+    allowed = {LIVE_JS: [LIVE_URL], FONT_LICENCE: ["http://scripts.sil.org/OFL"]}.get(path, [])
     bad = [u for u in URL.findall(path.read_text(encoding="utf-8", errors="replace"))]
     assert [u for u in bad if u not in allowed] == [], f"{path.relative_to(DOCS)}: {bad}"
 

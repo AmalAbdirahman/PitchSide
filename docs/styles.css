@@ -1,4 +1,4 @@
-/* PitchSide control room. System fonts only (no network).
+/* PitchSide control room. Type is IBM Plex Sans and Mono, served from docs/fonts (SIL OFL 1.1, docs/fonts/OFL.txt); no network.
    Colour tokens: dark is the default; light follows the system setting unless the header toggle
    sets html[data-theme]. The token blocks below hold the only colour values in this file;
    everything else uses var(--token) or color-mix() on a token. SVG drawings read the same tokens
@@ -9,6 +9,12 @@
    --air-* tokens are on-air graphics (score bug, lower third, pitch tag): dark in both themes,
    so the light blocks never redefine them. Values from REDESIGN_PROMPTS.md R1, except those
    marked "chosen" (by hand; tests/test_site.py checks AA contrast for every text pair). */
+@font-face{font-family:'IBM Plex Sans';src:url(fonts/plex-sans-400.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url(fonts/plex-sans-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url(fonts/plex-sans-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(fonts/plex-mono-400.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(fonts/plex-mono-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(fonts/plex-mono-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
 :root{
   --bg:#0B0D10; --card:#13161B; --card-2:#181C22; --inset:#0F1216;  /* inset: chosen */
   --line:#22272F; --line-2:#2E343E;  /* line-2: chosen */
@@ -28,9 +34,9 @@
      text needs 89% (dark) and 95% (light) over the dimmed page. Blur and saturation: chosen. */
   --glass-air:72%; --glass-panel:90%; --glass-blur:16px; --glass-sat:160%; --glass-edge:#FFFFFF;
   color-scheme:dark;
-  --disp:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
-  --body:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
-  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --disp:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
   --r:10px; --r-sm:8px; --r-xs:6px;
   --ease:cubic-bezier(.22,.9,.28,1);
 }
@@ -125,13 +131,17 @@ body.playing .pill .dot{background:var(--accent)}
 .facts b{color:var(--text)}
 
 /* ---------- KPI row ---------- */
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
 .kpi{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;min-width:0}
 .kpi h3{margin:0}
-.kpi .v{margin:4px 0 0;font:600 26px var(--disp);line-height:1.15;white-space:nowrap}
+.kpi .v{margin:4px 0 0;font:500 28px var(--disp);line-height:1.15;white-space:nowrap}
 .kpi .v span{font-size:16px;color:var(--muted);font-weight:500}
 .kpi .s{margin:2px 0 0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 78px)}
 .kpi .s.c-rejected{color:var(--rejected)}
+#kpi-ver .s{max-width:none}
+.ticks{display:flex;gap:2px;height:12px;margin-top:8px}
+.ticks i{flex:0 1 4px;min-width:2px;border-radius:1px;background:var(--verified)}
+.ticks i.corrected{background:var(--corrected)} .ticks i.rejected{background:var(--rejected)}
 .spark{position:absolute;right:12px;bottom:12px;width:72px;height:26px;overflow:visible}
 .kpi{container-type:inline-size}
 /* A narrow card (the 1440px layout with the Ask panel beside it) puts the sparkline under the text,
@@ -170,7 +180,7 @@ select{background:var(--card);border:1px solid var(--line-2);border-radius:var(-
 .c-home{color:var(--home-text)} .c-away{color:var(--away-text)}
 
 /* ---------- broadcast ---------- */
-.bc{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(350px,1fr);gap:16px;margin-top:16px;align-items:start}
+.bc{display:grid;grid-template-columns:minmax(0,2fr) minmax(350px,1fr);gap:16px;margin-top:16px;align-items:start}
 .stage{position:relative;container-type:inline-size;aspect-ratio:105/68;background:var(--pitch);overflow:hidden}
 .stage svg{display:block;width:100%;height:100%}
 /* On-air graphics use --air-* only: dark in both themes. */
@@ -181,10 +191,13 @@ select{background:var(--card);border:1px solid var(--line-2);border-radius:var(-
 .bug .m{background:var(--air-panel-2);color:var(--air-accent);font-family:var(--mono);font-weight:600}
 .live{position:absolute;right:2cqw;top:2cqw;font:600 1.3cqw var(--body);padding:.5cqw 1.1cqw;border-radius:99px;color:var(--air-text);background:color-mix(in srgb,var(--air-bg) 80%,transparent);display:flex;gap:.6cqw;align-items:center}
 .live b{color:var(--air-accent)}
-.feed{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;padding:8px 16px;list-style:none;font:500 12px var(--body);color:var(--muted);border-bottom:1px solid var(--line);min-height:44px}
-.feed li{background:var(--inset);padding:4px 8px;border-radius:var(--r-xs);border-left:3px solid var(--line-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed{display:grid;margin:0;padding:8px 16px;list-style:none;font:400 13px var(--body);color:var(--muted);border-bottom:1px solid var(--line);min-height:128px;align-content:start}
+.feed li{display:grid;grid-template-columns:48px 96px minmax(0,1fr);gap:8px;align-items:center;height:28px;padding-left:12px;border-left:2px solid var(--line-2);white-space:nowrap}
+.feed time{font:400 12px var(--mono);color:var(--muted)}
+.feed .ty{font-weight:500;color:var(--text)}
+.feed .who{overflow:hidden;text-overflow:ellipsis}
 .feed li.home{border-left-color:var(--home)} .feed li.away{border-left-color:var(--away)}
-.feed li:first-child{color:var(--text)}
+.feed li:first-child .who{color:var(--text)}
 .lt{position:absolute;left:2.5cqw;bottom:2.5cqw;width:min(80cqw,100% - 5cqw);border-radius:1.2cqw;overflow:hidden;color:var(--air-text);box-shadow:0 .8cqw 3cqw color-mix(in srgb,var(--shadow) 45%,transparent);opacity:0;visibility:hidden;transform:translateY(2cqw);transition:opacity .35s,transform .45s var(--ease),visibility 0s .45s;z-index:2}
 .lt.show{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .45s var(--ease)}
 .lt .k{display:flex;background:var(--air-panel);color:var(--air-verified);font:600 1.25cqw var(--body);padding:1cqw 1.7cqw 0}
@@ -282,11 +295,14 @@ tbody tr:hover{background:color-mix(in srgb,var(--text) 3%,transparent)}
 .note{font-size:12px;color:var(--muted)}
 
 /* ---------- timeline ---------- */
-.tl{padding:8px 16px}
+.tl{padding:12px 16px 8px}
 .keys{font-size:12px;color:var(--muted);line-height:2}
 kbd{font:500 11px var(--mono);background:var(--card-2);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;padding:0 6px;color:var(--text)}
-#ribbon{width:100%;height:44px;display:block}
-.rl{font-size:9px;fill:var(--muted);font-family:var(--mono)}
+#ribbon{width:100%;height:120px;display:block}
+.ribbon-area{fill:var(--text);opacity:.08}
+.rl{font-size:11px;fill:var(--muted);font-family:var(--mono)}
+.rl.ev{fill:var(--text)}
+#riblabels .rl{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
 /* R3 match stats (docs/js/stats.js): Broadcast bottom row and Analysis. */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
 .an .stats{margin-top:0}
@@ -389,7 +405,6 @@ dialog .ck{margin:4px 0;font-size:13px}
   .foot .built{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
   .bc,.au,.an,.lanes2,.stats{grid-template-columns:1fr}
-  .feed{grid-template-columns:repeat(2,minmax(0,1fr))}
   .queue{max-height:none}
   .out{grid-template-columns:1fr}
   .out section+section{border-left:0;border-top:1px solid var(--line)}
@@ -412,11 +427,14 @@ dialog .ck{margin:4px 0;font-size:13px}
   .kpi .v{font-size:22px}
   .kpi .s{max-width:none}
   .spark{position:static;display:block;width:100%;height:24px;margin-top:8px}
-  #ribbon{height:36px}
+  #ribbon{height:96px}
   .legend{display:none}
-  .feed{grid-template-columns:1fr}
+  .feed li{grid-template-columns:44px 80px minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .row .tbar{display:none}
 }
+/* Pitch: mown stripes are a 4% tone step of the pitch colour; the ball sits on a soft neutral shadow. */
+.stripe{fill:color-mix(in srgb,var(--pitch) 96%,var(--text))}
+.ballsh{fill:var(--shadow);opacity:.35}

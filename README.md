@@ -4,7 +4,7 @@
 
 A producer-first control room for a replayed, synthetic football match. Python builds a replay bundle offline; a static web page in `docs/` replays it. An LLM agent drafts claims at build time, a second agent reads each sentence back, deterministic code verifies every one, risk tiers decide what airs on its own and what a human must approve, and each approved fact becomes a broadcast graphic (lower third, stat comparison, player card or ticker) for a clean program output, English and Spanish captions, and an audio script. Ask PitchSide, a side panel, shows answers to suggested questions that a third agent wrote at build time and code checked, and can take typed questions from a server you run on your own machine.
 
-<img src="docs/img/control-room-dark.png" alt="The control room at 67 minutes, dark theme: sidebar, header with Northbridge 1–0 Harlow and replay controls, five KPI cards with sparklines, the on-air preview with a glass score bug and lower third, the producer queue with a T1 fact in its veto window, a T2 fact awaiting the producer and a rejected draft, and the Ask PitchSide panel with two checked answers">
+<img src="docs/img/control-room-dark.png" alt="The control room at 67 minutes, dark theme: sidebar, header with Northbridge 1–0 Harlow and replay controls, five KPI cards (four with sparklines, Facts verified with one mark per drafted fact), the win-probability timeline with goal, card and substitution marks, the on-air preview with a glass score bug and lower third, the producer queue with a T1 fact in its veto window, a T2 fact awaiting the producer and a rejected draft, and the Ask PitchSide panel with two checked answers">
 
 <img src="docs/img/control-room-light.png" width="64%" alt="The same view in the light theme"> <img src="docs/img/control-room-phone.png" width="17%" alt="The control room at phone width: header, KPI cards in two columns, the on-air preview and a bottom navigation bar"> <img src="docs/img/control-room-phone-ask.png" width="17%" alt="Ask PitchSide at phone width with two checked answers and the suggested questions">
 
@@ -264,4 +264,4 @@ PitchSide was built for the Microsoft x Premier League "Inside the Game" hackath
 
 ## License
 
-MIT, see `LICENSE`.
+MIT, see `LICENSE`. The page uses IBM Plex Sans and IBM Plex Mono (Latin subsets from Fontsource), served from `docs/fonts/` under the SIL Open Font License 1.1 (`docs/fonts/OFL.txt`).
