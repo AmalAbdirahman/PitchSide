@@ -49,21 +49,27 @@
     <h1 class="num"><span class="tm"><span id="home-name">HOME</span><b class="ab" id="home-ab"></b></span> <span id="score" aria-live="polite">0–0</span> <span class="tm"><span id="away-name">AWAY</span><b class="ab" id="away-ab"></b></span> <span class="ck">· <span id="clock">00:00</span></span></h1>
   </div>
   <div class="pills" role="toolbar" aria-label="Replay controls">
+    <span class="pgrp" role="group" aria-label="Playback">
     <button type="button" class="pill go" id="play" aria-label="Play"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.5v11l9-5.5z"/></svg></button>
     <button type="button" class="pill" id="restart" aria-label="Restart"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 1 0 1.6-3.9"/><path d="M4.5 3.5V7H8"/></svg></button>
     <button type="button" class="pill" id="speed" data-speed="1"><i class="dot" aria-hidden="true"></i>Replay <b>1×</b></button>
+    </span>
+    <span class="pgrp" role="group" aria-label="View">
     <button type="button" class="pill" id="depth">Viewer <b>Casual</b></button>
     <button type="button" class="pill" id="lang">Lang <b>EN</b></button>
     <button type="button" class="pill" id="auto" aria-pressed="false">Autopilot <b>Off</b></button>
-    <button type="button" class="pill" id="theme" title="Theme: follow the system, or force light or dark">Theme <b id="theme-v">System</b></button>
-    <a class="pill" id="dl" href="data/cues.json" download="cues.json"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v9M6 9l4 4 4-4M4 16.5h12"/></svg>cues.json</a>
+    </span>
+    <span class="pgrp" role="group" aria-label="Page">
+    <button type="button" class="pill q" id="theme" title="Theme: follow the system, or force light or dark">Theme <b id="theme-v">System</b></button>
+    <a class="pill q" id="dl" href="data/cues.json" download="cues.json"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v9M6 9l4 4 4-4M4 16.5h12"/></svg>cues.json</a>
+    </span>
   </div>
 </header>
 
 <!-- ===================== KPI ROW ===================== -->
 <section class="kpis num" aria-label="Match indicators up to the replay clock">
   <div class="kpi" id="kpi-npxg" title="Non-penalty expected goals, a model estimate. The simulator awards no penalties, so on this match npxG equals xG.">
-    <h3 class="lbl">npxG</h3><p class="v"><b id="k-npxg-h">0.00</b> <span id="k-npxg-a">– 0.00</span></p><p class="s" id="k-npxg-s">HOME – AWAY</p></div>
+    <h3 class="lbl">npxG</h3><p class="v"><b id="k-npxg-h">0.00</b> <span>v</span> <b id="k-npxg-a">0.00</b></p><p class="s" id="k-npxg-s">HOME – AWAY</p></div>
   <div class="kpi" id="kpi-tilt" title="Field tilt: the team's share of both teams' passes that start in the final third it attacks, over a trailing window.">
     <h3 class="lbl">Field tilt</h3><p class="v"><b id="k-tilt">–</b></p><p class="s" id="k-tilt-s"></p></div>
   <div class="kpi" id="kpi-wp" title="Win probability from a simple Poisson model: a model estimate, not a prediction about real football.">

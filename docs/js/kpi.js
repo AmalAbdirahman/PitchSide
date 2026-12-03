@@ -4,7 +4,7 @@
    come from hero.json series; the verified count from the bundle's facts; aired from this
    session's decisions. The page computes no statistic itself. */
 
-import { D, S, $, idxAt } from './data.js';
+import { D, S, $, esc, idxAt } from './data.js';
 import { actionable } from './state.js';
 
 const pct = v => (v === null || v === undefined ? '–' : Math.round(v) + '%');
@@ -12,7 +12,7 @@ const pct = v => (v === null || v === undefined ? '–' : Math.round(v) + '%');
 function renderNpxg(i, home, away) {
   const h = D.series.teams[home].npxg_sum, a = D.series.teams[away].npxg_sum;
   $('#k-npxg-h').textContent = (h[i] || 0).toFixed(2);
-  $('#k-npxg-a').textContent = '– ' + (a[i] || 0).toFixed(2);
+  $('#k-npxg-a').textContent = (a[i] || 0).toFixed(2);
 }
 
 function renderTilt(i, home) {
@@ -55,7 +55,7 @@ export function renderKpis() {
 /* Static parts: team codes and the bundle date. */
 export function setupKpis() {
   const { home, away, match_id: id, built } = D.meta;
-  $('#k-npxg-s').textContent = `${home} – ${away}`;
+  $('#k-npxg-s').innerHTML = `<span class="c-home">${esc(home)}</span> v <span class="c-away">${esc(away)}</span>`;
   $('#match-id').textContent = id;
   $('#built').textContent = built || '–';
   if (built) $('#built').setAttribute('datetime', built);

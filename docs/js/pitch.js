@@ -105,12 +105,11 @@ function firstT(m) {
 }
 
 function ribbonAxes() {
-  let g = '';
-  for (const p of [0.25, 0.5, 0.75]) {
-    const y = ribY(p).toFixed(1), dash = p === 0.5 ? ' stroke-dasharray="3 3"' : '';
-    g += `<line x1="${LEFT}" x2="${RW - RIGHT}" y1="${y}" y2="${y}" stroke="${COL.line2}"${dash}/>`;
-    g += `<text x="${LEFT - 6}" y="${+y + 4}" text-anchor="end" class="rl">${p * 100}%</text>`;
-  }
+  // One reference line, at 50%: above it the home side is favoured.
+  const y = ribY(0.5).toFixed(1);
+  let g = `<line x1="${LEFT}" x2="${RW - RIGHT}" y1="${y}" y2="${y}" stroke="${COL.line2}" stroke-dasharray="3 3"/>`;
+  g += `<text x="${LEFT - 6}" y="${+y + 4}" text-anchor="end" class="rl">50%</text>`;
+  g += `<line x1="${LEFT}" x2="${RW - RIGHT}" y1="${BOT}" y2="${BOT}" stroke="${COL.line}"/>`;
   for (const m of [0, 15, 30, 45, 60, 75, 90]) {
     const t = m ? firstT(m) : 0;
     if (t !== null) g += `<text x="${ribX(t).toFixed(1)}" y="${RH - 4}" text-anchor="middle" class="rl">${m}'</text>`;
@@ -118,20 +117,35 @@ function ribbonAxes() {
   return g;
 }
 
+const CH = 6.6;  // width of one 11px mono character, for label spans
+
+/* Where a label goes: right of its mark, or left of it when the right side would cross a goal
+   line; null when both sides run into the previous label of its row (the mark stays). */
+function labelSpan(x, text, goals, lastEnd) {
+  const w = text.length * CH, right = [x + 4, x + 4 + w], left = [x - 4 - w, x - 4];
+  const crosses = ([a, b]) => goals.some(g => g > a - 2 && g < b + 2);
+  for (const [span, anchor] of [[right, 'start'], [left, 'end']]) {
+    if (span[0] > lastEnd + 8 && span[1] < RW - RIGHT && !crosses(span)) return { span, anchor };
+  }
+  return null;
+}
+
 function ribbonEvents() {
   /* Goals in the scorer's team colour; the status colours stay for verifier outcomes. */
   const short = { goal: '', substitution: 'sub', card: 'card' };
+  const events = D.events.filter(x => x.type in short), goals = events.filter(e => e.type === 'goal').map(e => ribX(e.t));
   let g = '', labels = '', lastGoal = -1e9, lastOther = -1e9;
-  for (const e of D.events.filter(x => x.type in short)) {
+  for (const e of events) {
     const x = ribX(e.t), goal = e.type === 'goal';
     const stroke = goal ? `stroke="${teamCol(e.team)}" stroke-width="2"` : `stroke="${COL.muted}" stroke-dasharray="2 3"`;
     g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${goal ? 4 : 30}" y2="${BOT}" ${stroke}/>`;
-    // A label that would run into the previous one in its row is left off; the mark stays.
-    if (goal ? x - lastGoal < 110 : x - lastOther < 72) continue;
-    if (goal) lastGoal = x; else lastOther = x;
-    const label = goal ? `${minute(e.t)} ${esc(e.player)}` : `${minute(e.t)} ${short[e.type]}`;
+    const text = goal ? `${minute(e.t)} ${e.player}` : `${minute(e.t)} ${short[e.type]}`;
+    const at = labelSpan(x, text, goal ? [] : goals, goal ? lastGoal : lastOther);
+    if (!at) continue;
+    if (goal) lastGoal = at.span[1]; else lastOther = at.span[1];
+    const lx = at.anchor === 'start' ? at.span[0] : at.span[1];
     const ink = goal ? ` style="fill:${teamInk(e.team)}"` : '';
-    labels += `<text data-t="${e.t}" x="${(x + 4).toFixed(1)}" y="${goal ? 12 : 26}" class="rl${goal ? ' ev' : ''}"${ink} visibility="hidden">${label}</text>`;
+    labels += `<text data-t="${e.t}" x="${lx.toFixed(1)}" y="${goal ? 12 : 26}" text-anchor="${at.anchor}" class="rl${goal ? ' ev' : ''}"${ink} visibility="hidden">${esc(text)}</text>`;
   }
   return { marks: g, labels };
 }

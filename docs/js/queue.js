@@ -153,7 +153,6 @@ export function renderTimers() {
     if (bar) bar.style.transform = `scaleX(${Math.max(0, left / it.ttl)})`;
     if (cd) {
       cd.textContent = `${airs ? 'airs in' : 'expires in'} ${Math.max(0, Math.ceil(left))} s${S.playing || S.t >= D.end ? '' : ' (paused)'}`;
-      cd.className = 'cd ' + (airs ? 'c-verified' : 'c-corrected');
     }
   }
 }

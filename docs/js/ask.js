@@ -18,14 +18,17 @@ export async function loadAsk() {
   }
 }
 
-const NUMBER = /\d+(?:\.\d+)?/g;
+const NUMBER = /\d+(?:\.\d+)?(?:&#39;|%)?/g;  // a number and its unit; text is escaped first
 const minuteOf = a => a.at_minute + "'";
 
 /* The answer text with a tick after each number the checks traced to a tool call. */
 function withTicks(a) {
   const ok = a.numbers.filter(n => n.verified).map(n => n.value);
-  return esc(a.text).replace(NUMBER, tok => ok.some(v => Math.abs(v - Number(tok)) < 1e-9)
-    ? `<b>${tok}</b><span class="tick" aria-hidden="true">✓</span>` : tok);
+  return esc(a.text).replace(NUMBER, (tok, at, s) => {
+    const n = Number(tok.replace(/&#39;|%/, ''));
+    if (s[at - 1] === '#' || !ok.some(v => Math.abs(v - n) < 1e-9)) return tok;  // '#': inside an entity
+    return `<b>${tok}</b><span class="tick" aria-hidden="true">✓</span>`;
+  });
 }
 
 export function answerHtml(a) {
