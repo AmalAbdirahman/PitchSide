@@ -2,28 +2,32 @@
 
 import { D, S, UI, $, esc, clock, minute, nameOf, teamCol, teamInk, teamSide, idxAt, toScreen, LANES, COL } from './data.js';
 
-export function pitchLines(op) {
+export function pitchLines(op, ink = COL.pitchLine) {
   const p = D.meta.pitch, L = p.length, W = p.width, my = W / 2;
-  const s = `fill="none" stroke="${COL.pitchLine}" stroke-opacity="${op}" stroke-width=".3"`;
+  const s = `fill="none" stroke="${ink}" stroke-opacity="${op}" stroke-width=".3"`;
   return `<rect x="0" y="0" width="${L}" height="${W}" ${s}/><line x1="${L / 2}" y1="0" x2="${L / 2}" y2="${W}" ${s}/>
-    <circle cx="${L / 2}" cy="${my}" r="9.15" ${s}/><circle cx="${L / 2}" cy="${my}" r=".5" fill="${COL.pitchLine}" fill-opacity="${op}"/>
+    <circle cx="${L / 2}" cy="${my}" r="9.15" ${s}/><circle cx="${L / 2}" cy="${my}" r=".5" fill="${ink}" fill-opacity="${op}"/>
     <rect x="0" y="${my - 20.15}" width="16.5" height="40.3" ${s}/><rect x="${L - 16.5}" y="${my - 20.15}" width="16.5" height="40.3" ${s}/>
     <rect x="0" y="${my - 9.15}" width="5.5" height="18.3" ${s}/><rect x="${L - 5.5}" y="${my - 9.15}" width="5.5" height="18.3" ${s}/>
     <rect x="-1.6" y="${my - 3.66}" width="1.6" height="7.32" ${s}/><rect x="${L}" y="${my - 3.66}" width="1.6" height="7.32" ${s}/>`;
 }
 
+/* The broadcast pitch is an on-air graphic: grass, white lines and air team colours in both themes.
+   The Analysis pitch maps keep the themed --pitch. */
+const airCol = team => (team === D.meta.home ? COL.airHome : COL.airAway);
+
 export function drawPitch() {
-  const p = D.meta.pitch, d = `stroke="${COL.pitchLine}" stroke-opacity=".12" stroke-dasharray="1 1" stroke-width=".25"`;
+  const p = D.meta.pitch, d = `stroke="${COL.airPitchLine}" stroke-opacity=".25" stroke-dasharray="1 1" stroke-width=".25"`;
   const grid = [p.own_third_x, p.final_third_x].map(x => `<line x1="${x}" y1="0" x2="${x}" y2="${p.width}" ${d}/>`)
     .concat([1, 2].map(k => `<line x1="0" y1="${p.width * k / 3}" x2="${p.length}" y2="${p.width * k / 3}" ${d}/>`)).join('');
   const band = p.length / 10;
   const stripes = [1, 3, 5, 7, 9].map(k => `<rect class="stripe" x="${k * band}" y="0" width="${band}" height="${p.width}"/>`).join('');
-  $('#pitch').innerHTML = `<rect x="-2" y="-2" width="${p.length + 4}" height="${p.width + 4}" fill="${COL.pitch}"/>${stripes}
-    <g id="zones"></g><g id="lanegrid" opacity="0">${grid}</g>${pitchLines(0.22)}
-    <text x="${p.length - 1}" y="${p.width + 1.6}" text-anchor="end" font-size="1.6" font-weight="600" fill="${COL.homeText}">${esc(D.meta.home)} attack →</text>
-    <text x="1" y="${p.width + 1.6}" font-size="1.6" font-weight="600" fill="${COL.awayText}">← ${esc(D.meta.away)} attack</text>
-    <g id="trail"></g><circle id="ring" r="2.6" fill="none" stroke="${COL.accent}" stroke-width=".35" stroke-dasharray="1 .8" opacity="0"/>
-    <circle id="ballsh" class="ballsh" r="1.3" opacity="0"/><circle id="ball" r="1.1" fill="${COL.text}" opacity="0"/>
+  $('#pitch').innerHTML = `<rect x="-2" y="-2" width="${p.length + 4}" height="${p.width + 4}" fill="${COL.airPitch}"/>${stripes}
+    <g id="zones"></g><g id="lanegrid" opacity="0">${grid}</g>${pitchLines(0.5, COL.airPitchLine)}
+    <text x="${p.length - 1}" y="${p.width + 1.6}" text-anchor="end" font-size="1.6" font-weight="600" fill="${COL.airText}">${esc(D.meta.home)} attack →</text>
+    <text x="1" y="${p.width + 1.6}" font-size="1.6" font-weight="600" fill="${COL.airText}">← ${esc(D.meta.away)} attack</text>
+    <g id="trail"></g><circle id="ring" r="2.6" fill="none" stroke="${COL.airText}" stroke-width=".35" stroke-dasharray="1 .8" opacity="0"/>
+    <circle id="ballsh" class="ballsh" r="1.3" opacity="0"/><circle id="ball" r="1.1" fill="${COL.airText}" opacity="0"/>
     <g id="tag" opacity="0"><rect id="tag-bg" height="3.4" fill="${COL.airBg}"/><rect width=".5" height="3.4" fill="${COL.airAccent}"/>
       <text id="tag-tx" x="1.3" y="2.35" font-size="1.8" font-weight="600" fill="${COL.airText}"></text></g>`;
 }
@@ -39,7 +43,7 @@ function eventTag(e) {
 
 function trailMarks(recent) {
   return recent.map((e, i) => {
-    const op = (0.25 + 0.75 * (recent.length > 1 ? i / (recent.length - 1) : 1)).toFixed(2), col = teamCol(e.team), [x1, y1] = toScreen(e.team, e.x, e.y);
+    const op = (0.25 + 0.75 * (recent.length > 1 ? i / (recent.length - 1) : 1)).toFixed(2), col = airCol(e.team), [x1, y1] = toScreen(e.team, e.x, e.y);
     let g = `<circle cx="${x1}" cy="${y1}" r=".8" fill="${col}" opacity="${op}"/>`;
     if ('end_x' in e) {
       const [x2, y2] = toScreen(e.team, e.end_x, e.end_y), dash = e.type === 'carry' ? ' stroke-dasharray=".8 .6"' : '';
@@ -78,8 +82,8 @@ function zoneFor(team, lanes) {
   const pct = Math.round(lanes[lanes.overload].share * 100), mins = D.series.lane_window_s / 60;
   const text = `${team} ${lanes.overload.toUpperCase()} OVERLOAD · ${pct}% · ${mins} MIN`;
   const ty = y0 + band / 2 + 0.6, tx = home ? p.length / 2 + 1.5 : p.length / 2 - 1.5;  // clear of the corner graphics
-  return `<rect x="${x0}" y="${y0}" width="${p.length / 2}" height="${band}" fill="${teamCol(team)}" opacity=".13"/>` +
-    `<text x="${tx}" y="${ty}" text-anchor="${home ? 'start' : 'end'}" font-size="1.7" font-weight="600" fill="${teamInk(team)}">${esc(text)}</text>`;
+  return `<rect x="${x0}" y="${y0}" width="${p.length / 2}" height="${band}" fill="${airCol(team)}" opacity=".18"/>` +
+    `<text x="${tx}" y="${ty}" text-anchor="${home ? 'start' : 'end'}" font-size="1.7" font-weight="600" fill="${COL.airText}">${esc(text)}</text>`;
 }
 
 export function renderZones() {
@@ -148,7 +152,7 @@ export function drawRibbon() {
   g += ribbonAxes() + `<g clip-path="url(#rc)">${ev.marks}`;
   g += `<path d="${wp.area}" class="ribbon-area"/><path d="${wp.line}" fill="none" stroke="${COL.text}" stroke-width="2" stroke-linejoin="round"/></g>`;
   g += `<g id="riblabels">${ev.labels}</g>`;  // on top, with a halo, so a crossing line never cuts a label
-  g += `<line id="head" x1="${LEFT}" x2="${LEFT}" y1="${TOP - 6}" y2="${BOT}" stroke="${COL.accent}" stroke-width="1"/>`;
+  g += `<line id="head" x1="${LEFT}" x2="${LEFT}" y1="${TOP - 6}" y2="${BOT}" stroke="${COL.muted}" stroke-width="1"/>`;
   svg.innerHTML = g;
   if (!watching && 'ResizeObserver' in window) {
     watching = true;

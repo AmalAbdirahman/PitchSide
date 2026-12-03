@@ -128,13 +128,17 @@ def _pitch_fill(pg: Any) -> str:
     return str(pg.get_attribute("#pitch rect", "fill")).upper()
 
 
+def _ribbon_ink(pg: Any) -> str:
+    return str(pg.get_attribute('#ribbon path[stroke-width="2"]', "stroke")).upper()
+
+
 def _bug_score_bg(pg: Any) -> str:
     return str(pg.evaluate("getComputedStyle(document.querySelector('#bug-s')).backgroundColor"))
 
 
 def test_theme_toggle_switches_redraws_and_is_remembered(site: str) -> None:
-    """R1: System -> Light -> Dark -> System. The pitch SVG redraws from the tokens; the on-air
-    score bug keeps its dark tokens in both themes; the choice survives a reload."""
+    """R1: System -> Light -> Dark -> System. The SVG drawings redraw from the tokens; the on-air
+    pitch and score bug keep their air tokens in both themes; the choice survives a reload."""
     with sync_api.sync_playwright() as pw:
         browser = pw.chromium.launch()
         context = browser.new_context(reduced_motion="reduce", color_scheme="light")
@@ -142,18 +146,20 @@ def test_theme_toggle_switches_redraws_and_is_remembered(site: str) -> None:
         pg.goto(site)
         pg.wait_for_selector("#qhead b")
         assert _theme(pg) == "system" and _token(pg, "--bg") == "#F5F6F8"  # the system is light
-        light_pitch = _pitch_fill(pg)
-        assert light_pitch == _token(pg, "--pitch")
+        light_ink = _ribbon_ink(pg)
+        assert light_ink == _token(pg, "--text")
+        assert _pitch_fill(pg) == _token(pg, "--air-pitch")
         bug = _bug_score_bg(pg)
         pg.click("#theme")
         assert _theme(pg) == "light" and pg.inner_text("#theme-v") == "Light"
         pg.click("#theme")
         assert _theme(pg) == "dark" and _token(pg, "--bg") == "#0B0D10"
-        assert _pitch_fill(pg) == _token(pg, "--pitch") != light_pitch  # redrawn, dark token
+        assert _ribbon_ink(pg) == _token(pg, "--text") != light_ink  # redrawn, dark token
+        assert _pitch_fill(pg) == _token(pg, "--air-pitch")  # on air: grass in both themes
         assert _bug_score_bg(pg) == bug  # on-air graphics do not change with the theme
         pg.reload()
         pg.wait_for_selector("#qhead b")
-        assert _theme(pg) == "dark" and _pitch_fill(pg) == _token(pg, "--pitch")
+        assert _theme(pg) == "dark" and _ribbon_ink(pg) == _token(pg, "--text")
         pg.click("#theme")
         assert _theme(pg) == "system" and _token(pg, "--bg") == "#F5F6F8"
         browser.close()
@@ -227,7 +233,8 @@ def test_shell_views_keys_and_kpis(page: Any) -> None:
     page.click("#play")
     assert page.inner_text("#k-wp").endswith("%")
     assert page.inner_text("#k-ver-n").startswith("/ ")
-    assert page.locator("#sp-wp path").count() == 1
+    assert page.locator(".kpi svg").count() == 0  # figures, not sparklines
+    assert page.locator("#tk-ver i").count() > 0
     page.click("#go-set")
     assert page.is_visible("#setdlg") and page.is_visible("#follow")
     page.keyboard.press("Escape")

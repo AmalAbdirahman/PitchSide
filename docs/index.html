@@ -63,20 +63,20 @@
 <!-- ===================== KPI ROW ===================== -->
 <section class="kpis num" aria-label="Match indicators up to the replay clock">
   <div class="kpi" id="kpi-npxg" title="Non-penalty expected goals, a model estimate. The simulator awards no penalties, so on this match npxG equals xG.">
-    <h3 class="lbl">npxG</h3><p class="v"><b id="k-npxg-h">0.00</b> <span id="k-npxg-a">– 0.00</span></p><p class="s" id="k-npxg-s">HOME – AWAY</p><svg class="spark" id="sp-npxg" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    <h3 class="lbl">npxG</h3><p class="v"><b id="k-npxg-h">0.00</b> <span id="k-npxg-a">– 0.00</span></p><p class="s" id="k-npxg-s">HOME – AWAY</p></div>
   <div class="kpi" id="kpi-tilt" title="Field tilt: the team's share of both teams' passes that start in the final third it attacks, over a trailing window.">
-    <h3 class="lbl">Field tilt</h3><p class="v"><b id="k-tilt">–</b></p><p class="s" id="k-tilt-s"></p><svg class="spark" id="sp-tilt" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    <h3 class="lbl">Field tilt</h3><p class="v"><b id="k-tilt">–</b></p><p class="s" id="k-tilt-s"></p></div>
   <div class="kpi" id="kpi-wp" title="Win probability from a simple Poisson model: a model estimate, not a prediction about real football.">
-    <h3 class="lbl">Win probability</h3><p class="v"><b id="k-wp">–</b></p><p class="s" id="k-wp-s">model estimate</p><svg class="spark" id="sp-wp" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    <h3 class="lbl">Win probability</h3><p class="v"><b id="k-wp">–</b></p><p class="s" id="k-wp-s">model estimate</p></div>
   <div class="kpi" id="kpi-ver" title="Drafted facts that passed the verifier (verified or corrected), out of all drafted so far.">
     <h3 class="lbl">Facts verified</h3><p class="v"><b id="k-ver">0</b> <span id="k-ver-n">/ 0</span></p><p class="s c-rejected" id="k-ver-s">0 rejected by verifier</p><div class="ticks" id="tk-ver" aria-hidden="true" title="One mark per drafted fact so far: verified, corrected or rejected by the verifier"></div></div>
   <div class="kpi" id="kpi-air" title="Facts aired in this replay session; depends on your decisions and the autopilot. Vetoed counts vetoes and producer rejections.">
-    <h3 class="lbl">Aired</h3><p class="v"><b id="k-air">0</b></p><p class="s" id="k-air-s">0 waiting · 0 vetoed</p><svg class="spark" id="sp-air" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    <h3 class="lbl">Aired</h3><p class="v"><b id="k-air">0</b></p><p class="s" id="k-air-s">0 waiting · 0 vetoed</p></div>
 </section>
 
 <!-- ===================== TIMELINE ===================== -->
 <div class="tl panel" role="region" aria-label="Match timeline">
-  <div class="legend"><span><i style="background:var(--text)"></i><b id="wp-name">Home</b> win prob (model estimate)</span><span><i style="background:linear-gradient(90deg,var(--home) 50%,var(--away) 50%)"></i>Goal (scorer&rsquo;s team)</span><span><i style="background:var(--muted)"></i>Sub</span><span><i style="background:var(--text)"></i>Card</span><span><i style="background:var(--accent)"></i>Played</span></div>
+  <div class="legend"><span><i style="background:var(--text)"></i><b id="wp-name">Home</b> win prob (model estimate)</span><span><i style="background:linear-gradient(90deg,var(--home) 50%,var(--away) 50%)"></i>Goal (scorer&rsquo;s team)</span><span><i style="background:var(--muted)"></i>Sub</span><span><i style="background:var(--text)"></i>Card</span><span><i class="played"></i>Played</span></div>
   <svg id="ribbon" viewBox="0 0 900 120" role="img" aria-label="Match timeline: home win probability (model estimate), goals, substitutions and cards"></svg>
 </div>
 

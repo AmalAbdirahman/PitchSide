@@ -12,6 +12,7 @@ const TOKENS = {
   pitch: '--pitch', pitchLine: '--pitch-line',
   grp1: '--grp-1', grp2: '--grp-2', grp3: '--grp-3', grp4: '--grp-4', grp5: '--grp-5', grpInk: '--grp-ink',
   airBg: '--air-bg', airText: '--air-text', airAccent: '--air-accent',
+  airHome: '--air-home', airAway: '--air-away', airPitch: '--air-pitch', airPitchLine: '--air-pitch-line',
 };
 export const COL = {};
 export function readColours() {

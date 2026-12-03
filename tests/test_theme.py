@@ -30,7 +30,9 @@ ON_AIR = [  # (foreground, background) as drawn by the score bug, lower third an
     ("air-accent", "air-panel"),
     ("air-bg", "air-text"),
     ("air-accent-ink", "air-accent"),
+    ("air-text", "air-pitch"),  # attack and overload labels on the broadcast pitch
 ]
+GRAPHIC = 3.0  # WCAG 1.4.11, non-text marks
 
 
 def _block(selector: str) -> str:
@@ -119,6 +121,12 @@ def test_text_colours_pass_wcag_aa(theme: str) -> None:
 def test_on_air_graphics_pass_wcag_aa() -> None:
     fails = [f"{fg} on {bg}" for fg, bg in ON_AIR if contrast(DARK[fg], DARK[bg]) < AA]
     assert not fails, fails
+
+
+def test_team_marks_stand_out_on_the_on_air_pitch() -> None:
+    # The trail and overload zones on the broadcast pitch use the air team colours.
+    for team in ("air-home", "air-away"):
+        assert contrast(DARK[team], DARK["air-pitch"]) >= GRAPHIC, team
 
 
 def test_light_team_colours_fail_as_text_so_text_uses_the_darker_variants() -> None:

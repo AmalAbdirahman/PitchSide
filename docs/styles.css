@@ -28,6 +28,7 @@
   --air-bg:#0B0D10; --air-panel:#13161B; --air-panel-2:#181C22; --air-inset:#0F1216;
   --air-text:#E9ECF1; --air-muted:#8B94A1; --air-accent:#3B82F6; --air-accent-ink:#0B0D10;
   --air-verified:#22C55E; --air-home:#38BDF8; --air-away:#F472B6;
+  --air-pitch:#1B4A31; --air-pitch-line:#FFFFFF;  /* chosen: broadcast grass, the same in both themes; team marks reach 3:1 on it */
   /* Glass (R4), on the score bug, lower third, evidence drawer and About dialog only. Opacities are
      the lowest round values that keep text at WCAG AA over the worst backdrop, plus a margin
      (tests/test_theme.py): white text on the on-air tint needs 61% over a white pitch line; dialog
@@ -136,19 +137,15 @@ body.playing .pill .dot{background:var(--accent)}
 .kpi h3{margin:0}
 .kpi .v{margin:4px 0 0;font:500 28px var(--disp);line-height:1.15;white-space:nowrap}
 .kpi .v span{font-size:16px;color:var(--muted);font-weight:500}
-.kpi .s{margin:2px 0 0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 78px)}
+.kpi .s{margin:2px 0 0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi .s.c-rejected{color:var(--rejected)}
-#kpi-ver .s{max-width:none}
 .ticks{display:flex;gap:2px;height:12px;margin-top:8px}
 .ticks i{flex:0 1 4px;min-width:2px;border-radius:1px;background:var(--verified)}
 .ticks i.corrected{background:var(--corrected)} .ticks i.rejected{background:var(--rejected)}
-.spark{position:absolute;right:12px;bottom:12px;width:72px;height:26px;overflow:visible}
 .kpi{container-type:inline-size}
-/* A narrow card (the 1440px layout with the Ask panel beside it) puts the sparkline under the text,
-   so the subtitle is never cut short. */
+/* A narrow card (the 1440px layout with the Ask panel beside it) wraps its subtitle instead of cutting it. */
 @container (max-width:230px){
-  .kpi .s{max-width:none;white-space:normal}
-  .spark{position:static;display:block;width:100%;height:24px;margin-top:8px}
+  .kpi .s{white-space:normal}
 }
 
 /* ---------- shared ---------- */
@@ -181,7 +178,7 @@ select{background:var(--card);border:1px solid var(--line-2);border-radius:var(-
 
 /* ---------- broadcast ---------- */
 .bc{display:grid;grid-template-columns:minmax(0,2fr) minmax(350px,1fr);gap:16px;margin-top:16px;align-items:start}
-.stage{position:relative;container-type:inline-size;aspect-ratio:105/68;background:var(--pitch);overflow:hidden}
+.stage{position:relative;container-type:inline-size;aspect-ratio:105/68;background:var(--air-pitch);overflow:hidden}
 .stage svg{display:block;width:100%;height:100%}
 /* On-air graphics use --air-* only: dark in both themes. */
 .bug{position:absolute;left:2cqw;top:2cqw;display:flex;align-items:stretch;font:600 1.8cqw var(--disp);color:var(--air-text);border-radius:.8cqw;overflow:hidden;box-shadow:0 .4cqw 1.6cqw color-mix(in srgb,var(--shadow) 35%,transparent)}
@@ -321,6 +318,7 @@ kbd{font:500 11px var(--mono);background:var(--card-2);border:1px solid var(--li
 .rp-n b{font-weight:600;color:var(--text)}
 .legend{display:flex;gap:16px;font-size:12px;color:var(--muted);flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend i.played{width:1px;height:12px;border-radius:0;background:var(--muted)}
 dialog .body .ctl{margin-bottom:6px}
 dialog .body h3{margin:16px 0 4px}
 
@@ -359,8 +357,10 @@ dialog .ck{margin:4px 0;font-size:13px}
 .ask .note{margin:0}
 .ask h3{margin:4px 0 0}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line-2);border-radius:var(--r-sm);overflow:hidden}
-.seg button{background:none;border:0;padding:8px;font-size:13px;font-weight:500;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg{padding:2px;gap:2px}
+.seg button{background:none;border:0;padding:6px;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);border-radius:var(--r-xs);transition:background-color .15s var(--ease),color .15s var(--ease)}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed="true"]{background:var(--card-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-2)}
 .seg button:disabled{color:var(--muted);cursor:not-allowed}
 .thread{display:flex;flex-direction:column;gap:10px}
 .thread .q{align-self:flex-end;max-width:90%;background:var(--card-2);border:1px solid var(--line-2);color:var(--text);border-radius:var(--r);padding:8px 12px;font-weight:500;font-size:13px}
@@ -425,8 +425,6 @@ dialog .ck{margin:4px 0;font-size:13px}
   .pill{padding:4px 8px;font-size:12px;min-height:32px}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .kpi .v{font-size:22px}
-  .kpi .s{max-width:none}
-  .spark{position:static;display:block;width:100%;height:24px;margin-top:8px}
   #ribbon{height:96px}
   .legend{display:none}
   .feed li{grid-template-columns:44px 80px minmax(0,1fr)}
@@ -435,6 +433,6 @@ dialog .ck{margin:4px 0;font-size:13px}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .row .tbar{display:none}
 }
-/* Pitch: mown stripes are a 4% tone step of the pitch colour; the ball sits on a soft neutral shadow. */
-.stripe{fill:color-mix(in srgb,var(--pitch) 96%,var(--text))}
+/* On-air pitch: mown stripes are a 6% tone step of the grass; the ball sits on a soft neutral shadow. */
+.stripe{fill:color-mix(in srgb,var(--air-pitch) 94%,var(--air-text))}
 .ballsh{fill:var(--shadow);opacity:.35}
